@@ -1,0 +1,18 @@
+# Dependencias directas identificadas por inspección estática.
+# Versiones exactas solo cuando constan en el inventario actual.
+pandas==2.3.3
+numpy==2.1.3
+matplotlib==3.10.8
+seaborn
+scikit-learn
+sentence-transformers
+torch==2.7.0
+transformers
+sentencepiece
+protobuf==6.33.0
+spacy
+pymupdf==1.28.2
+python-jobspy==1.3.0
+openpyxl
+ipykernel
+jupyter

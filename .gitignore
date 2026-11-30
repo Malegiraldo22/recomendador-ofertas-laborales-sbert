@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.vscode/
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.env.*
+/notebooks/*.html
+/notebooks/*.png
+/graficas/*.png
+/resultados/*.png
+/versiones_entorno.txt
+Thumbs.db
+.DS_Store
