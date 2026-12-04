@@ -1,0 +1,5 @@
+﻿modelo,identificador,max_seq_length,tokens_especiales,tokenizer,revision
+MiniLM-L12-v2,sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2,128,2,TokenizersBackend,e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+MPNet-base-v2,sentence-transformers/paraphrase-multilingual-mpnet-base-v2,128,2,XLMRobertaTokenizer,4328cf26390c98c5e3c738b4460a05b95f4911f5
+DistilUSE,sentence-transformers/distiluse-base-multilingual-cased-v2,128,2,BertTokenizer,bfe45d0732ca50787611c0fe107ba278c7f3f889
+LaBSE,sentence-transformers/LaBSE,256,2,BertTokenizer,836121a0533e5664b21c7aacc5d22951f2b8b25b

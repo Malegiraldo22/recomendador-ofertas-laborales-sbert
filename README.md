@@ -26,7 +26,6 @@ El sistema utiliza modelos preentrenados de representación semántica multiling
 | preprocesamiento/ | Extracción, anonimización y preparación documental. |
 | recuperacion/ | Recuperación de ofertas laborales. |
 | representacion/ | Generación de embeddings. |
-| scoring/ | Cálculo de similitud semántica. |
 | ranking/ | Generación y ordenamiento de recomendaciones. |
 | evaluacion/ | Procedimientos de evaluación. |
 | resultados/ | Rankings originales y resultados etiquetados. |

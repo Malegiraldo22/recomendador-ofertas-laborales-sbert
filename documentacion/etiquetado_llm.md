@@ -51,7 +51,7 @@ Estos criterios corresponden a la interpretación reportada por el modelo de len
 
 ## 6. Verificación de consistencia
 
-Una vez obtenidos los archivos etiquetados, se realizó una comprobación manual puntual de diez parejas de candidatos y ofertas laborales que aparecían en más de un ranking.
+Una vez obtenidos los archivos etiquetados, se realizó una comprobación manual puntual de 20 parejas de candidatos y ofertas laborales que aparecían en más de un ranking.
 
 El propósito de esta comprobación fue verificar que una misma pareja conservara la misma etiqueta de relevancia independientemente del modelo de representación semántica que hubiera recuperado la oferta.
 
@@ -60,6 +60,32 @@ En las parejas revisadas se observó consistencia entre las etiquetas asignadas.
 Esta comprobación no constituyó una evaluación independiente de la pertinencia de las etiquetas ni un análisis de concordancia entre evaluadores humanos y el modelo de lenguaje.
 
 Adicionalmente, durante la organización de los materiales de la investigación, se verificó la correspondencia entre los identificadores de candidatos, los índices de las ofertas y las puntuaciones de similitud de los rankings originales y sus respectivas versiones etiquetadas.
+
+### 6.1 Verificación computacional de consistencia
+
+Durante la revisión posterior del experimento y la
+implementación del IDCG común por candidato, se realizó
+una verificación computacional de la totalidad de los
+registros etiquetados.
+
+| Indicador | Cantidad |
+|---|---:|
+| Registros etiquetados | 400 |
+| Parejas CV-oferta únicas | 315 |
+| Registros repetidos adicionales | 85 |
+| Parejas con etiquetas contradictorias | 0 |
+
+La identificación de las parejas se realizó mediante la
+combinación del identificador del candidato y el índice
+original de la oferta laboral.
+
+Los resultados permitieron verificar la consistencia
+interna de las etiquetas de relevancia asignadas a las
+parejas recuperadas por diferentes modelos.
+
+Esta comprobación no constituye una validación de la
+pertinencia de las etiquetas ni una evaluación de
+concordancia entre evaluadores independientes.
 
 ## 7. Archivos resultantes
 

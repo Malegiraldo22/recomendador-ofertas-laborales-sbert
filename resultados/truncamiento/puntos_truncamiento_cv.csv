@@ -1,0 +1,26 @@
+﻿modelo,conjunto,id_documento,perfil,tokens_originales,tokens_procesados,lado,primer_token_excluido,caracter_corte,estado
+MiniLM-L12-v2,CV experimentales,16852973,HR,1036,126,right,127,617,Verificado
+MiniLM-L12-v2,CV experimentales,36856210,Information-technology,921,126,right,127,640,Verificado
+MiniLM-L12-v2,CV experimentales,65708020,Business-development,1360,126,right,127,684,Verificado
+MiniLM-L12-v2,CV experimentales,87118391,Sales,1010,126,right,127,673,Verificado
+MiniLM-L12-v2,CV experimentales,14206561,Engineering,698,126,right,127,621,Verificado
+MPNet-base-v2,CV experimentales,16852973,HR,1036,126,right,127,617,Verificado
+MPNet-base-v2,CV experimentales,36856210,Information-technology,921,126,right,127,640,Verificado
+MPNet-base-v2,CV experimentales,65708020,Business-development,1360,126,right,127,684,Verificado
+MPNet-base-v2,CV experimentales,87118391,Sales,1010,126,right,127,673,Verificado
+MPNet-base-v2,CV experimentales,14206561,Engineering,698,126,right,127,621,Verificado
+DistilUSE,CV experimentales,16852973,HR,1028,126,right,127,548,Verificado
+DistilUSE,CV experimentales,36856210,Information-technology,898,126,right,127,661,Verificado
+DistilUSE,CV experimentales,65708020,Business-development,1292,126,right,127,718,Verificado
+DistilUSE,CV experimentales,87118391,Sales,971,126,right,127,684,Verificado
+DistilUSE,CV experimentales,14206561,Engineering,693,126,right,127,601,Verificado
+LaBSE,CV experimentales,16852973,HR,880,254,right,255,1474,Verificado
+LaBSE,CV experimentales,36856210,Information-technology,761,254,right,255,1567,Verificado
+LaBSE,CV experimentales,65708020,Business-development,1182,254,right,255,1402,Verificado
+LaBSE,CV experimentales,87118391,Sales,863,254,right,255,1557,Verificado
+LaBSE,CV experimentales,14206561,Engineering,603,254,right,255,1370,Verificado
+LaBSE,CV humanos,0,analista de datos,1252,254,right,255,1182,Verificado
+LaBSE,CV humanos,1,coordinador de ventas,711,254,right,255,1319,Verificado
+LaBSE,CV humanos,2,desarrollo de negocio,2030,254,right,255,1278,Verificado
+LaBSE,CV humanos,3,ingenieria quimica,971,254,right,255,1296,Verificado
+LaBSE,CV humanos,4,recursos humanos,819,254,right,255,1329,Verificado

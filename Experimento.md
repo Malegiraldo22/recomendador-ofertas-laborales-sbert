@@ -8,7 +8,7 @@ Durante el desarrollo de la investigación se realizaron ajustes al procedimient
 
 Se mantuvieron la pregunta de investigación experimental, el objetivo de comparación de los modelos y NDCG@10 como métrica principal de evaluación.
 
-Este documento describe el procedimiento definitivo implementado y utilizado para la selección del modelo de representación semántica del sistema de recomendación.
+Este documento describe el procedimiento experimental original y las correcciones metodológicas realizadas durante la revisión académica. La selección original de LaBSE se mantuvo tras recalcular NDCG@10 con un IDCG común por candidato.
 
 ## Pregunta
 
@@ -23,7 +23,7 @@ Comparar diferentes modelos de embeddings multilingües basados en transformers 
 Con el propósito de mantener condiciones comparables entre los modelos, la evaluación experimental se realizó considerando los siguientes elementos:
 
 - Mismos cinco CV de evaluación, pertenecientes a diferentes categorías profesionales.
-- Mismo conjunto de 3001 ofertas laborales.
+- Mismo conjunto de 3.001 ofertas laborales.
 - Mismo procedimiento de preparación de los documentos.
 - Mismo procedimiento de anonimización de las hojas de vida.
 - Mismo procedimiento general de generación de embeddings.
@@ -76,7 +76,7 @@ Esta característica permitió evaluar los modelos en un escenario de recuperaci
 
 ## Generación del ranking
 
-Para cada combinación de candidato y modelo de representación semántica se calcularon las puntuaciones de similitud entre la hoja de vida y las 3001 ofertas laborales.
+Para cada combinación de candidato y modelo de representación semántica se calcularon las puntuaciones de similitud entre la hoja de vida y las 3.001 ofertas laborales.
 
 El procedimiento implementado comprendió las siguientes etapas:
 
@@ -99,7 +99,7 @@ Como resultado, se generaron veinte rankings correspondientes a las combinacione
 |---|---:|
 | Candidatos | 5 |
 | Modelos evaluados | 4 |
-| Ofertas comparadas por candidato y modelo | 3001 |
+| Ofertas comparadas por candidato y modelo | 3.001 |
 | Recomendaciones conservadas por ranking | 20 |
 | Rankings generados | 20 |
 | Registros conservados por modelo | 100 |
@@ -127,7 +127,7 @@ Durante la implementación, este procedimiento fue sustituido por un mecanismo d
 
 El modelo de lenguaje se utilizó exclusivamente como instrumento de evaluación experimental y no como componente del sistema de recomendación.
 
-Para realizar el etiquetado se suministraron conjuntamente los cuatro archivos CSV correspondientes a los rankings generados por los modelos evaluados.
+Para realizar el etiquetado se suministraron conjuntamente los cuatro archivos CSV correspondientes a los rankings generados por los modelos evaluados. El etiquetado no fue ciego respecto al modelo, el orden de las recomendaciones ni las puntuaciones de similitud, información que permanecía disponible en los archivos. No se cuantificó el posible sesgo asociado.
 
 Cada archivo contenía cien registros, correspondientes a veinte recomendaciones por cada uno de los cinco candidatos.
 
@@ -143,7 +143,7 @@ De acuerdo con la información reportada por el modelo de lenguaje durante el pr
 
 Las valoraciones asignadas a las parejas repetidas fueron reutilizadas en los respectivos rankings.
 
-Posteriormente, se realizó una comprobación manual puntual de diez parejas repetidas, con el propósito de verificar la consistencia de las etiquetas asignadas entre los diferentes rankings.
+Posteriormente, se realizó una comprobación manual puntual de veinte parejas repetidas, según el registro documental unificado en la tesis y en `etiquetado_llm.md`. Durante la revisión académica se verificó computacionalmente la totalidad de los 400 registros: 315 parejas únicas, 65 parejas presentes en más de un ranking y 85 registros repetidos adicionales. No se encontraron etiquetas contradictorias para una misma pareja.
 
 Esta comprobación no constituyó una evaluación independiente de la pertinencia de las etiquetas ni un análisis de concordancia entre evaluadores humanos y el modelo de lenguaje.
 
@@ -163,21 +163,17 @@ Por tanto, una oferta altamente relevante ubicada en las primeras posiciones con
 
 El cálculo de DCG@10 se realizó utilizando una función de ganancia exponencial de la forma 2^r - 1 y un descuento logarítmico de la forma log2(i + 1), donde r representa la relevancia de la oferta e i su posición dentro del ranking.
 
-Para cada combinación de modelo y candidato se realizó el siguiente procedimiento:
+Durante la revisión académica se corrigió la construcción de la referencia ideal para que los cuatro modelos compartieran el mismo IDCG@10 por candidato.
 
-1. Ordenamiento descendente de las veinte ofertas recuperadas según su puntuación de similitud.
-2. Selección de las diez primeras posiciones para el cálculo de DCG@10.
-3. Ordenamiento descendente de las veinte etiquetas de relevancia.
-4. Selección de las diez primeras posiciones del ordenamiento ideal para el cálculo de IDCG@10.
-5. Cálculo de NDCG@10 mediante la división de DCG@10 entre IDCG@10.
+1. Consolidar los 400 registros etiquetados y comprobar la consistencia de sus etiquetas.
+2. Identificar las 315 parejas únicas mediante `id_candidato` e `indice_oferta`.
+3. Construir, para cada candidato, el conjunto común de ofertas recuperadas por los cuatro modelos. Ordenar sus etiquetas de mayor a menor y calcular IDCG@10 con las diez primeras.
+4. Para cada combinación de modelo y candidato, ordenar las veinte recomendaciones por similitud descendente, preservando el orden original en los empates, y calcular DCG@10 con las diez primeras posiciones.
+5. Calcular NDCG@10 como DCG@10 dividido por el IDCG@10 común del candidato. Si el denominador es cero, retornar NaN.
 
-En los casos en los que IDCG@10 fuera igual a cero, la implementación retorna un valor NaN.
+El conjunto común incluye únicamente ofertas recuperadas y etiquetadas, no todas las ofertas potencialmente relevantes del corpus. Por ello, la métrica no evalúa exhaustivamente la recuperación de vacantes relevantes.
 
-El IDCG se calculó de manera independiente para cada combinación de modelo y candidato, utilizando las veinte ofertas recuperadas por el modelo correspondiente.
-
-En consecuencia, los modelos no compartieron un mismo ordenamiento ideal de referencia para cada candidato. Los resultados deben interpretarse como una medida de la calidad relativa del ordenamiento dentro de los conjuntos recuperados por cada modelo.
-
-Esta característica constituye una consideración metodológica relevante para la interpretación de los resultados y se desarrolla en la discusión y las limitaciones de la investigación.
+El procedimiento histórico calculaba el IDCG independientemente sobre las veinte recomendaciones de cada modelo y candidato. Se conserva únicamente como referencia para la comparación metodológica. La corrección no modificó los embeddings, las similitudes, los rankings ni las etiquetas originales.
 
 ## Criterio de selección del modelo
 
@@ -193,24 +189,50 @@ Adicionalmente, se analizaron los siguientes estadísticos descriptivos:
 
 También se examinó el comportamiento individual de los modelos para cada candidato, con el propósito de identificar diferencias de desempeño entre las categorías profesionales evaluadas.
 
-### Resultados generales
+### Resultados generales (IDCG común por candidato)
 
-| Modelo | Promedio | Mediana | Desviación estándar | Mínimo | Máximo |
+| Modelo | Promedio | Mediana | Desviación estándar muestral | Mínimo | Máximo |
+|---|---:|---:|---:|---:|---:|
+| MiniLM | 0.608112 | 0.545546 | 0.258374 | 0.279334 | 0.926636 |
+| MPNet | 0.575545 | 0.605994 | 0.148305 | 0.350811 | 0.750902 |
+| DistilUSE | 0.518600 | 0.465957 | 0.318666 | 0.162006 | 1.000000 |
+| LaBSE | 0.617195 | 0.636563 | 0.256365 | 0.344892 | 0.955831 |
+
+| Perfil | DistilUSE | LaBSE | MPNet | MiniLM |
+|---|---:|---:|---:|---:|
+| HR | 0.627280 | 0.636563 | 0.637998 | 0.545546 |
+| Information-technology | 0.162006 | 0.344892 | 0.350811 | 0.484975 |
+| Business-development | 1.000000 | 0.955831 | 0.750902 | 0.804068 |
+| Sales | 0.465957 | 0.761458 | 0.605994 | 0.926636 |
+| Engineering | 0.337757 | 0.387234 | 0.532018 | 0.279334 |
+
+LaBSE obtuvo el mayor promedio y la mayor mediana. La diferencia respecto a MiniLM fue de 0.009083 puntos de NDCG@10. MPNet presentó la menor desviación estándar y el mayor mínimo observado. Ningún modelo obtuvo el mejor resultado en todos los perfiles.
+
+La selección original de LaBSE para la arquitectura definitiva y la evaluación humana se realizó con el procedimiento histórico. El recálculo posterior mantuvo la selección según el criterio principal establecido, aunque redujo la diferencia respecto a MiniLM. Los resultados son descriptivos y no establecen una superioridad estadística ni generalizable.
+
+### Resultados históricos con IDCG independiente
+
+| Modelo | Promedio | Mediana | Desviación estándar muestral | Mínimo | Máximo |
 |---|---:|---:|---:|---:|---:|
 | MiniLM | 0.695218 | 0.683841 | 0.186392 | 0.432406 | 0.926636 |
 | MPNet | 0.645995 | 0.605994 | 0.093955 | 0.532018 | 0.750902 |
 | DistilUSE | 0.644848 | 0.537356 | 0.255206 | 0.391673 | 1.000000 |
 | LaBSE | 0.758383 | 0.761458 | 0.151913 | 0.533888 | 0.955831 |
 
-LaBSE obtuvo el mayor promedio y la mayor mediana de NDCG@10 entre los cuatro modelos evaluados.
+Estos valores se conservan exclusivamente para documentar la evolución metodológica. No son los resultados definitivos del experimento.
 
-Asimismo, presentó el mayor valor mínimo observado, aunque no obtuvo el mejor resultado individual para todos los candidatos ni la menor desviación estándar.
+## Cuantificación retrospectiva del truncamiento
 
-De acuerdo con el criterio principal de selección establecido, LaBSE fue seleccionado como modelo de representación semántica para la arquitectura definitiva del sistema de recomendación y la posterior evaluación humana.
+El notebook [Analisis_truncamiento.ipynb](notebooks/Analisis_truncamiento.ipynb) mide los tokens originales y los admitidos por cada modelo, excluyendo los dos tokens especiales de la comparación. Se analizaron los cinco CV históricos y el corpus reconstruido de 3.001 ofertas. Los cuatro modelos truncaron los cinco CV. La revisión de `SBERTScorer` y de los notebooks originales no encontró modificaciones explícitas de la ventana de entrada. Las revisiones exactas de los modelos originales no quedaron registradas, por lo que no se garantiza una equivalencia histórica absoluta.
 
-Esta selección se encuentra delimitada por los perfiles profesionales, los conjuntos de datos y las condiciones metodológicas utilizadas durante la evaluación experimental.
+| Modelo | Tokens útiles | Promedio de tokens excluidos por CV | Ofertas truncadas | Promedio de tokens excluidos por oferta |
+|---|---:|---:|---:|---:|
+| DistilUSE | 126 | 86.56 % | 56.51 % | 24.82 % |
+| LaBSE | 254 | 68.94 % | 19.19 % | 5.96 % |
+| MPNet | 126 | 86.87 % | 52.48 % | 22.56 % |
+| MiniLM | 126 | 86.87 % | 52.48 % | 22.56 % |
 
-No implica establecer una superioridad generalizable de LaBSE frente a los demás modelos de representación semántica.
+Los porcentajes de ofertas incluyen los documentos no truncados en el promedio de exclusión. El análisis no mide la pérdida de significado ni el efecto causal del truncamiento sobre NDCG@10. No se regeneraron embeddings ni rankings. Los resultados completos se encuentran en [resultados/truncamiento](resultados/truncamiento/).
 
 ## Consideraciones metodológicas
 
@@ -227,7 +249,9 @@ Asimismo, deben considerarse las siguientes características del procedimiento:
 - Ausencia de una evaluación controlada del efecto del idioma.
 - Utilización de un modelo de lenguaje como instrumento de etiquetado.
 - Ausencia de una evaluación formal de concordancia entre las etiquetas generadas mediante LLM y evaluadores humanos independientes.
-- Construcción independiente del IDCG para cada combinación de modelo y candidato.
+- Etiquetado no ciego respecto al modelo, el orden y las puntuaciones de similitud.
+- Referencia ideal común limitada a las ofertas recuperadas y etiquetadas por los cuatro modelos.
+- Truncamiento cuantificado retrospectivamente, sin aislar su efecto sobre el desempeño.
 
 Estas consideraciones delimitan la interpretación de los resultados obtenidos y se desarrollan en la discusión y las limitaciones metodológicas del documento de investigación.
 
@@ -238,13 +262,14 @@ La siguiente tabla sintetiza los principales ajustes realizados entre la planifi
 | Elemento | Diseño inicial | Procedimiento definitivo |
 |---|---|---|
 | Modelos evaluados | Cuatro modelos multilingües preentrenados. | Se mantuvieron los cuatro modelos. |
-| Conjunto de evaluación | Cinco CV y 3001 ofertas. | Se mantuvieron las cantidades y se establecieron los perfiles definitivos. |
+| Conjunto de evaluación | Cinco CV y 3.001 ofertas. | Se mantuvieron las cantidades y se establecieron los perfiles definitivos. |
 | Variable independiente | Modelo de embeddings. | Configuración completa del modelo de representación semántica. |
 | Generación del ranking | Top-10, con Top-20 como análisis complementario. | Conservación del Top-20 por candidato y modelo. |
 | Análisis de similitud | Promedio de similitud del coseno para Top-10 y Top-20. | Similitud utilizada como criterio de ordenamiento, sin calcular dichos promedios. |
 | Etiquetado | Revisión humana de las recomendaciones. | Etiquetado mediante Claude Opus 5.5. |
 | Escala de relevancia | Escala ordinal 0, 1 y 2. | Se mantuvo la escala ordinal. |
-| Métrica principal | NDCG@10. | Se mantuvo NDCG@10 y se documentó su implementación. |
+| Métrica principal | NDCG@10. | Se mantuvo NDCG@10; durante la revisión se sustituyó el IDCG independiente por un IDCG común por candidato. |
+| Truncamiento | Sin cuantificación específica. | Análisis retrospectivo de tokens excluidos y puntos de corte. |
 | Criterio de selección | Mayor promedio de NDCG@10. | Se mantuvo el criterio principal. |
 | Análisis complementario | Estadísticas descriptivas y desempeño individual. | Se conservaron las estadísticas descriptivas y el análisis por candidato. |
 | Validación cruzada | No contemplada. | No implementada, debido a la ausencia de entrenamiento o ajuste de los modelos. |
@@ -264,9 +289,11 @@ Los materiales correspondientes a este experimento se encuentran disponibles en 
 - [Ranking etiquetado de MPNet](resultados/ranking_MPNet-base-v2_etiquetado.csv).
 - [Ranking etiquetado de DistilUSE](resultados/ranking_DistilUSE_etiquetado.csv).
 - [Ranking etiquetado de LaBSE](resultados/ranking_LaBSE_etiquetado.csv).
-- [Notebook de visualización de resultados](notebooks/graficos.ipynb).
+- [Notebook de visualizaciones complementarias](notebooks/graficos.ipynb).
+- [Notebook de truncamiento](notebooks/Analisis_truncamiento.ipynb).
+- [Resultados de truncamiento](resultados/truncamiento/).
 - [Documentación del procedimiento de etiquetado](documentacion/etiquetado_llm.md).
 - [Documentación de reproducibilidad y trazabilidad](documentacion/reproducibilidad.md).
 
-Los archivos originales y los resultados de ejecución de los notebooks se conservaron con el propósito de facilitar la consulta y verificación de los procedimientos experimentales realizados durante la investigación.
+Se conservan los rankings, similitudes y etiquetas como evidencia histórica. Los notebooks y la documentación incorporan las correcciones posteriores; las versiones públicas de los textos pueden requerir redacción de identificadores personales.
 

@@ -8,15 +8,15 @@ Esta etapa permitió analizar el comportamiento del sistema ante diferentes perf
 
 ## 2. Selección de los perfiles profesionales
 
-Para la evaluación se contó con la participación voluntaria de cinco profesionales pertenecientes a diferentes áreas:
+Para la evaluación se contó con cinco perfiles profesionales seleccionados de manera no probabilística. Cuatro correspondieron a participantes externos a la investigación y uno al propio investigador, quien valoró las recomendaciones asociadas con su hoja de vida.
 
-- Analista de datos.
+- Analista de datos (investigador).
 - Coordinador de ventas.
 - Desarrollo de negocio.
 - Ingeniería química.
 - Recursos humanos.
 
-Las hojas de vida fueron suministradas voluntariamente por los participantes, previa eliminación de la información personal identificable, de manera que los documentos recibidos se concentraron en el contenido relacionado con sus trayectorias profesionales.
+Las hojas de vida fueron suministradas voluntariamente y se sometieron a procedimientos destinados a reducir la presencia de información personal identificable y conservar el contenido relacionado con las trayectorias profesionales. Durante la revisión posterior se identificaron limitaciones en el módulo de anonimización y enlaces identificables en la hoja de vida del investigador. Estas circunstancias se describen en la sección 10.
 
 Los documentos fueron utilizados con fines académicos durante el proceso de generación y evaluación de las recomendaciones.
 
@@ -92,7 +92,7 @@ Las veinte recomendaciones correspondientes a cada perfil fueron presentadas al 
 
 Con el propósito de reducir la influencia del ordenamiento generado por el sistema sobre las valoraciones, las ofertas laborales fueron presentadas en orden aleatorio, sin proporcionar información sobre su posición original en el ranking ni su puntuación de similitud semántica.
 
-Cada participante evaluó las recomendaciones correspondientes a su propio perfil profesional.
+Cada participante evaluó las recomendaciones correspondientes a su propio perfil profesional. De las cien valoraciones obtenidas, ochenta correspondieron a los cuatro participantes externos y veinte a la autoevaluación del investigador. El conocimiento previo del investigador sobre el sistema constituye una posible fuente de sesgo, aun cuando el protocolo contempló la presentación aleatoria y el ocultamiento de las puntuaciones y posiciones originales.
 
 Se utilizó una escala ordinal de tres niveles de relevancia, equivalente a la empleada durante la evaluación experimental de los modelos.
 
@@ -112,7 +112,7 @@ Para cada perfil profesional, el DCG se calculó considerando las etiquetas de r
 
 El IDCG se obtuvo mediante el ordenamiento descendente de las veinte etiquetas de relevancia correspondientes al perfil evaluado, considerando posteriormente las diez primeras posiciones de dicho ordenamiento ideal.
 
-El cálculo se realizó de manera independiente para cada uno de los cinco perfiles profesionales.
+El cálculo se realizó de manera independiente para cada uno de los cinco perfiles profesionales. A diferencia del experimento de selección de modelos, en esta etapa únicamente se evaluó LaBSE, por lo que la referencia ideal de cada participante se construyó con las veinte ofertas valoradas. El recálculo con IDCG común por candidato efectuado en el experimento comparativo no modifica este procedimiento ni los valores individuales de la evaluación humana.
 
 La implementación del procedimiento de evaluación se encuentra disponible en el notebook [prueba_humana.ipynb](../notebooks/prueba_humana.ipynb).
 
@@ -131,13 +131,13 @@ La implementación del procedimiento de evaluación se encuentra disponible en e
 
 ### 7.2. Resultados individuales de NDCG@10
 
-| Perfil profesional | NDCG@10 |
-|---|---:|
-| Analista de datos | 0.743926 |
-| Coordinador de ventas | 0.909543 |
-| Desarrollo de negocio | 0.391875 |
-| Ingeniería química | 0.447682 |
-| Recursos humanos | 0.655879 |
+| Perfil profesional | Tipo de participación | NDCG@10 |
+|---|---|---:|
+| Analista de datos | Investigador | 0.743926 |
+| Coordinador de ventas | Externa | 0.909543 |
+| Desarrollo de negocio | Externa | 0.391875 |
+| Ingeniería química | Externa | 0.447682 |
+| Recursos humanos | Externa | 0.655879 |
 
 ### 7.3. Estadísticas descriptivas
 
@@ -151,6 +151,26 @@ La implementación del procedimiento de evaluación se encuentra disponible en e
 
 Los resultados evidencian diferencias en el comportamiento del sistema entre los perfiles profesionales evaluados.
 
+### 7.4. Análisis de sensibilidad de la evaluación humana
+
+Con el propósito de examinar la sensibilidad de los resultados agregados ante la inclusión del perfil del investigador, se compararon los estadísticos de los cinco perfiles originales con los correspondientes exclusivamente a los cuatro participantes externos. Se conservaron los rankings, las etiquetas de relevancia y los valores individuales de NDCG@10; únicamente se modificó el conjunto de perfiles utilizado para calcular los estadísticos descriptivos.
+
+| Indicador | Evaluación completa | Participantes externos |
+|---|---:|---:|
+| Participantes | 5 | 4 |
+| Valoraciones | 100 | 80 |
+| Promedio NDCG@10 | 0.629781 | 0.601245 |
+| Mediana | 0.655879 | 0.551781 |
+| Desviación estándar muestral | 0.213153 | 0.234840 |
+| Mínimo | 0.391875 | 0.391875 |
+| Máximo | 0.909543 | 0.909543 |
+
+Al excluir el perfil de analista de datos, el promedio disminuyó en 0.028536 puntos de NDCG@10, equivalente aproximadamente al 4.53 % del promedio original. La mediana disminuyó y la desviación estándar aumentó, mientras que los valores extremos permanecieron sin cambios.
+
+Esta diferencia describe el efecto de excluir un caso sobre los estadísticos agregados y no constituye una estimación directa del sesgo asociado con la participación del investigador. No es posible distinguir el efecto de su conocimiento previo del sistema del efecto de las características particulares de su perfil y de las ofertas evaluadas.
+
+Los resultados mantienen su carácter exploratorio. Una evaluación con una muestra más amplia y constituida exclusivamente por participantes externos al desarrollo del sistema se plantea como trabajo futuro.
+
 El análisis detallado de estos resultados, sus posibles explicaciones y sus implicaciones metodológicas se presenta en los capítulos de resultados, discusión y conclusiones del documento de investigación.
 
 ## 8. Archivos y evidencias de la evaluación
@@ -162,12 +182,13 @@ Los materiales correspondientes a la evaluación humana se encuentran organizado
 - [Notebook de evaluación humana](../notebooks/prueba_humana.ipynb).
 - [Módulo de recuperación de ofertas laborales](../recuperacion/scraper.py).
 - [Módulo de preparación documental](../preprocesamiento/documentos.py).
+- [Módulo de anonimización](../preprocesamiento/anonimizador.py).
 - [Módulo de representación semántica](../representacion/sbert_scorer.py).
 - [Módulo de generación de rankings](../ranking/ranker.py).
 
 ### 8.2. Documentos de entrada
 
-- [Hojas de vida utilizadas](../datos/cv/).
+- [Hojas de vida para consulta](../datos/cv/), sujetas a revisión de privacidad y a las autorizaciones correspondientes.
 - [Documentos consolidados de los perfiles profesionales](../notebooks/cvs.csv).
 
 ### 8.3. Rankings originales
@@ -186,7 +207,15 @@ Los archivos que contienen las valoraciones de relevancia suministradas por los 
 
 - [Resultados consolidados de la evaluación humana](../notebooks/resultados_cv.csv).
 
-Los archivos originales y los resultados de ejecución de los notebooks se conservaron sin modificaciones, con el propósito de mantener la trazabilidad de los procedimientos y resultados obtenidos durante la investigación.
+### 8.6. Análisis de sensibilidad
+
+Los siguientes archivos se generan mediante las celdas de análisis de sensibilidad del notebook de evaluación humana:
+
+- `../resultados/prueba_humana/analisis_sensibilidad_humana.csv`: estadísticos comparativos.
+- `../resultados/prueba_humana/ndcg10_evaluacion_humana.csv`: valores individuales y tipo de participación.
+- `../graficas/sensibilidad_evaluacion_humana.png`: visualización comparativa del promedio.
+
+Los rankings y las etiquetas originales se mantienen como referencia histórica del cálculo de las métricas. Las versiones públicas de los documentos deben distinguirse de los insumos originales cuando se realicen modificaciones para retirar información identificable.
 
 ## 9. Consideraciones sobre la reproducibilidad
 
@@ -196,7 +225,7 @@ No se dispone de un archivo independiente que contenga la totalidad del conjunto
 
 Por esta razón, se conservaron los notebooks con sus resultados de ejecución, los archivos correspondientes a los rankings generados y las valoraciones de relevancia suministradas por los participantes.
 
-Estos materiales permiten consultar las evidencias históricas disponibles y verificar el procedimiento de evaluación aplicado, sin requerir una nueva consulta a las plataformas de empleo.
+Los rankings y las etiquetas conservadas permiten verificar los valores de NDCG@10 y reproducir el análisis de sensibilidad sin requerir una nueva consulta a las plataformas de empleo. La reproducción de la generación original de recomendaciones no está garantizada, debido a la falta del conjunto completo de ofertas y a las modificaciones posteriores del módulo de anonimización y de los documentos destinados a consulta pública.
 
 La conservación de estos registros facilita la trazabilidad de los resultados reportados, aunque no garantiza la reconstrucción íntegra del conjunto original de vacantes recuperadas.
 
@@ -208,9 +237,17 @@ Las valoraciones corresponden a la perspectiva individual de los participantes r
 
 Asimismo, los resultados de la evaluación humana no constituyen una comparación directa con los obtenidos durante la evaluación experimental de los modelos, debido a las diferencias existentes entre los perfiles profesionales, los conjuntos de ofertas laborales y los procedimientos de asignación de relevancia utilizados en ambas etapas.
 
-La participación fue voluntaria y los documentos fueron suministrados previa eliminación de información personal identificable. No se implementó un procedimiento formal de consentimiento informado.
+### 10.1. Participación del investigador
 
-Los documentos profesionales y las evidencias asociadas a la evaluación se conservan como materiales de investigación de acceso restringido. Su consulta y distribución deben considerar las condiciones de protección de datos personales y las autorizaciones correspondientes.
+Uno de los cinco perfiles corresponde al propio investigador, quien participó en el desarrollo del sistema y en la valoración de las recomendaciones asociadas con su hoja de vida. Esta condición constituye una posible fuente de sesgo. El análisis de sensibilidad presentado en la sección 7.4 permite examinar el cambio descriptivo en los resultados al excluir este caso, pero no cuantifica de manera independiente dicho sesgo.
+
+### 10.2. Anonimización y protección de datos personales
+
+Durante la revisión de la implementación se identificó que el modelo `es_core_news_sm` utiliza la etiqueta `PER` para entidades personales, mientras que el módulo original `preprocesamiento/anonimizador.py` filtraba únicamente la etiqueta `PERSON`. Esta inconsistencia impidió que dicho filtro eliminara las entidades etiquetadas como `PER`. También se identificaron enlaces que permitían establecer la identidad del titular del CV de analista de datos.
+
+La corrección del módulo consiste en reconocer la etiqueta `PER` y mantener la compatibilidad con `PERSON`. La revisión de los materiales destinados a consulta pública debe retirar los enlaces y demás identificadores personales residuales. Los resultados históricos corresponden a la implementación original; el análisis de sensibilidad no implica una nueva generación de embeddings ni permite determinar el efecto de la información residual sobre los rankings.
+
+La participación fue voluntaria y los documentos se utilizaron con fines académicos. No se implementó un procedimiento formal de consentimiento informado. La consulta y distribución de las hojas de vida y de otros materiales que contengan información personal deben limitarse a lo autorizado por sus titulares. Los documentos que no cuenten con garantías suficientes de protección de datos o autorización de difusión no deben mantenerse disponibles públicamente.
 
 Las implicaciones de estas consideraciones se desarrollan en la discusión de resultados y en las limitaciones metodológicas del documento de investigación.
 

@@ -8,7 +8,6 @@ venv/
 .env.*
 /notebooks/*.html
 /notebooks/*.png
-/graficas/*.png
 /resultados/*.png
 /versiones_entorno.txt
 Thumbs.db

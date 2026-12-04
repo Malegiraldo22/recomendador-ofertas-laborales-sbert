@@ -33,7 +33,7 @@ def anonimizar_pii(texto, nlp_model=nlp_es):
     doc = nlp_model(texto)
 
     for entidad in reversed(doc.ents):
-        if entidad.label_ == "PERSON":
+        if entidad.label_ in {"PER", "PERSON"}:
             texto = (
                 texto[:entidad.start_char]
                 + '[NOMBRE_REDACTED]'

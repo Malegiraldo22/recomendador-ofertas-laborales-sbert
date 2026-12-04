@@ -1,0 +1,6 @@
+﻿modelo,id_candidato,categoria_candidato,NDCG@10,participacion
+LaBSE,0,analista de datos,0.7439260437009051,Investigador
+LaBSE,1,coordinador de ventas,0.9095430364058891,Externa
+LaBSE,2,desarrollo de negocio,0.391875069721148,Externa
+LaBSE,3,ingenieria quimica,0.4476822355760358,Externa
+LaBSE,4,recursos humanos,0.6558794465936749,Externa
